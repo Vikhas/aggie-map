@@ -1,0 +1,15 @@
+{
+  "about": "Opening hours checked by hand against the source named in each entry. These override OpenStreetMap. Places not listed here use OpenStreetMap hours, or are shown as unconfirmed.",
+  "checked": "2026-12-19",
+  "places": [
+    { "name": "Spokes Grill", "hours": "Mo-Th 09:00-18:30; Fr 09:00-17:00", "closures": [["2026-12-12", "2027-01-03", "winter break"]], "style": "quick", "source": "https://housing.ucdavis.edu/dining/spokes/" },
+    { "name": "Gunrock Pub", "label": "The Gunrock", "hours": "Mo-Fr 11:00-18:00", "closures": [["2026-12-12", "2027-01-03", "winter break"]], "style": "sitdown", "cuisine": "american", "source": "https://housing.ucdavis.edu/dining/the-gunrock/" },
+    { "name": "Latitude Restaurant", "hours": "Mo-Fr 08:30-15:00,16:30-20:00", "closures": [["2026-12-11", "2027-01-03", "winter break"]], "style": "quick", "source": "https://housing.ucdavis.edu/dining/latitude/" },
+    { "name": "Latitude Market", "hours": "Mo-Fr 10:00-20:00", "closures": [["2026-12-12", "2027-01-03", "winter break"]], "style": "market", "source": "https://housing.ucdavis.edu/dining/latitude-market/" },
+    { "name": "Segundo Dining Commons", "hours": "Mo-Fr 07:00-22:00; Sa-Su 09:00-20:00", "closures": [["2026-12-12", "2027-01-02", "winter break"]], "style": "commons", "note": "Meal plan or door price", "source": "https://housing.ucdavis.edu/dining/dining-commons/segundo/" },
+    { "name": "Tercero Dining Commons", "hours": "Mo-Fr 07:00-22:00", "closures": [["2026-12-12", "2027-01-03", "winter break"]], "style": "commons", "note": "Meal plan or door price", "source": "https://housing.ucdavis.edu/dining/dining-commons/tercero/" },
+    { "name": "Coffee House", "label": "Coffee House (CoHo)", "hours": "Mo-Th 07:30-20:00; Fr 07:30-16:30", "closures": [["2026-12-19", "2027-01-03", "winter break"]], "style": "quick", "also": "coffee", "note": "Fall 2026 hours; some food stations close at 2 PM", "source": "https://aggiereader.ucdavis.edu/news/whats-happening-coho-december" },
+    { "name": "Shah's Halal Food", "near": [47, 188], "hours": "Mo-Fr 10:00-16:00", "closures": [["2026-12-19", "2026-12-22", "no trucks scheduled"]], "unconfirmed": [["2026-12-23", "2027-01-03"]], "style": "quick", "note": "Food truck; hours from the week of Dec 14", "source": "https://housing.ucdavis.edu/dining/food-trucks/" },
+    { "name": "Crepe Bistro", "gone": "closed permanently", "source": "https://housing.ucdavis.edu/dining/crepe-bistro/" }
+  ]
+}

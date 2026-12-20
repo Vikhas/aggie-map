@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Aggie Map · plan your gap between classes</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23022851'/%3E%3Cpath d='M16 6a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z' fill='%23ffbf00'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div id="ui">
+      <div class="top-left">
+        <div class="topbar">
+          <div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 5a8 8 0 0 0-8 8c0 5.6 8 14 8 14s8-8.4 8-14a8 8 0 0 0-8-8zm0 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg></div>
+          <div class="brand-txt"><b>Aggie Map</b><small>UC Davis</small></div>
+          <div class="pill" id="clock"><span id="wx-icon">☀</span><span id="wx-temp">--°</span><span class="dot">·</span><span id="time">--</span></div>
+        </div>
+        <form class="ask" id="ask">
+          <label for="ask-text">Got a gap between classes?</label>
+          <div class="ask-row">
+            <input id="ask-text" maxlength="300" placeholder="45 min, hungry, on my bike" autocomplete="off" />
+            <button type="submit" id="ask-go">Plan</button>
+          </div>
+        </form>
+        <section class="plan" id="plan" aria-live="polite" hidden></section>
+        <div class="search">
+          <input id="search" list="building-names" placeholder="Search a building…" autocomplete="off" />
+          <datalist id="building-names"></datalist>
+        </div>
+        <button class="pill transit" id="transit" title="Unitrans buses"><span class="live-dot"></span><span id="transit-text">Unitrans…</span></button>
+        <div class="transit-list" id="transit-list" hidden></div>
+      </div>
+
+      <div class="right-rail">
+        <button class="rail-btn" id="btn-home" title="Back to campus view" aria-label="Back to campus view">
+          <svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>
+        </button>
+        <button class="rail-btn" id="btn-tilt" title="Switch between 3D and top-down" aria-label="Switch between 3D and top-down">3D</button>
+        <button class="rail-btn" id="btn-night" title="Day or night" aria-label="Day or night">
+          <svg viewBox="0 0 24 24"><path d="M20 15.3A8.5 8.5 0 0 1 8.7 4a8.5 8.5 0 1 0 11.3 11.3z"/></svg>
+        </button>
+        <button class="rail-btn sos-btn" id="btn-sos" title="Safety: emergency numbers" aria-label="Safety and emergency numbers">SOS</button>
+        <button class="rail-btn" id="btn-layers" title="Layers" aria-label="Layers">
+          <svg viewBox="0 0 24 24"><path d="M12 3l10 5-10 5L2 8z"/><path d="M2 13l10 5 10-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <div class="layers" id="layers" hidden>
+          <label><input type="checkbox" data-layer="labels" checked /> Building names</label>
+          <label><input type="checkbox" data-layer="food" checked /> Food & coffee</label>
+          <label><input type="checkbox" data-layer="bike" /> Highlight bike paths</label>
+          <label><input type="checkbox" data-layer="bus" checked /> Unitrans buses</label>
+          <label><input type="checkbox" data-layer="people" checked /> People, bikes & scooters</label>
+          <label><input type="checkbox" data-layer="trees" checked /> Trees</label>
+          <label><input type="checkbox" data-layer="tilt" checked /> Tilt-shift blur</label>
+          <label class="wx-row">Weather <select id="wx-mode"><option value="live">Live (NWS)</option><option value="clear">Clear</option><option value="cloudy">Cloudy</option><option value="rain">Rain</option><option value="storm">Storm</option><option value="fog">Fog</option></select></label>
+        </div>
+      </div>
+
+      <aside class="drawer" id="drawer" hidden></aside>
+      <nav class="dock" id="dock" aria-label="Campus life">
+        <button data-panel="events"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.2" fill="currentColor"/></svg><span>Events</span><i hidden></i></button>
+        <button data-panel="events" data-arg="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5C9 4 15 4 20 7.5L12 21z"/><path d="M5.6 10.3c4.2-2.4 8.6-2.4 12.8 0"/><circle cx="10.5" cy="12.5" r="1" fill="currentColor"/><circle cx="13.5" cy="15.5" r="1" fill="currentColor"/></svg><span>Free food</span><i id="dock-food-count"></i></button>
+        <button data-panel="dining"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2 1-3.5 3.5-3.5 7v3H17"/></svg><span>Dining</span></button>
+        <span class="dock-sep"></span>
+        <button data-panel="foryou"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.4L20 9l-4.4 3.8L17 18.5 12 15.5 7 18.5l1.4-5.7L4 9l5.8-.6z"/></svg><span>For you</span></button>
+        <button data-panel="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M8 14h3M8 17h6"/></svg><span>My week</span></button>
+        <button data-panel="guide" class="accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01" stroke-width="2.6"/></svg><span>Ask Aggie</span></button>
+        <span class="dock-sep"></span>
+        <button data-panel="friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.4 3-5.5 6-5.5s5.4 2.1 6 5.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.6c1.8.6 3 2.4 3.5 5.4"/></svg><span>Friends</span><i></i></button>
+        <button data-panel="club"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg><span>Clubs</span></button>
+        <button data-panel="campus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg><span>Study &amp; gym</span></button>
+      </nav>
+      <div class="sos" id="sos" hidden role="dialog" aria-label="Safety">
+        <div class="sos-box">
+          <button class="card-close sos-close" aria-label="Close">×</button>
+          <div class="card-kicker">Safety</div>
+          <div class="card-title">Get help now</div>
+          <a class="sos-call red" href="tel:911">Call 911<small>Immediate danger</small></a>
+          <a class="sos-call" href="tel:5307521230">UC Davis emergency<small>530-752-1230</small></a>
+          <a class="sos-call" href="tel:5307521727">UC Davis Police, non-emergency<small>530-752-1727</small></a>
+          <a class="sos-call" href="tel:5307543434">24/7 medical &amp; mental health support<small>530-754-3434</small></a>
+          <a class="sos-call" href="tel:5307520871">Crisis counseling<small>530-752-0871</small></a>
+          <a class="sos-link" href="https://www.ucdavis.edu/about/student-safety/urgent-assistance" target="_blank" rel="noopener">UC Davis urgent assistance page</a>
+        </div>
+      </div>
+
+      <div class="card" id="card" hidden>
+        <button class="card-close" id="card-close" aria-label="Close">×</button>
+        <div class="card-kicker" id="card-kicker"></div>
+        <div class="card-title" id="card-title"></div>
+        <div class="card-meta" id="card-meta"></div>
+        <ul class="card-list" id="card-list"></ul>
+      </div>
+
+
+      <div class="attribution">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · trees: UC Davis Grounds · roofs: USGS NAIP · buses: Unitrans · heights estimated · Student project, not affiliated with UC Davis</div>
+    </div>
+
+    <div id="loading"><div class="spinner"></div><div>Planting 14,000 campus trees…</div></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+node_modules
+dist
+.vite
+
+# Secrets: copy .env.example to .env
+.env
+.env.*
+!.env.example
+
+# Raw downloads; rebuild with the npm run fetch:* scripts
+data/osm.json
+data/aerial.png
+data/aerial.json
+data/ucd_trees.json
+data/Unitrans_GTFS.zip
+
+# Written by the server at runtime (Aggie Life feed copy and Nexus event tags)
+data/events_cache.xml
+data/event_tags.json
+
+# Editor and OS files, logs
+.DS_Store
+Thumbs.db
+.idea
+.vscode
+*.log
