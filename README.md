@@ -205,7 +205,7 @@ aggie-map/
 ├── data/                   Built data used by the server (paths, hours, schedule)
 ├── public/                 Built data used by the browser (campus.json, unitrans.json)
 ├── tests/                  node:test suites (no key or network needed)
-└── docs/                   Screenshots and the submission kit
+└── docs/                   Screenshots
 ```
 
 ## 3D rendering
@@ -339,5 +339,4 @@ Events and dining are fetched live by the server and cached (events for 30 minut
 - **Dining:** hours and menus from housing.ucdavis.edu.
 - **Safety numbers:** https://www.ucdavis.edu/about/student-safety/urgent-assistance
 - **Libraries:** three.js (MIT), Vite (MIT), opening_hours (LGPL-3.0), gtfs-realtime-bindings (Apache-2.0), Inter via @fontsource (OFL-1.1).
-- **Visual inspiration:** QuestSC, a 3D map of USC by Sujay Maladi. No code or assets were reused.
 - **AI assistance:** written with Claude Code connected to Fireworks Nexus, under the team's direction and review. The app uses Nexus Auto at runtime.
