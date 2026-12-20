@@ -213,14 +213,15 @@ export function buildAreas(areas) {
   return out;
 }
 
-// Flat ribbons for roads and paths, with mitred joins.
-export function buildRibbons(lines, filter, widthScale = 1) {
+// Flat ribbons for roads and paths, with mitred joins. Width = real width * widthScale + extra (metres),
+// so an outline can be a fixed margin wider than the road it frames.
+export function buildRibbons(lines, filter, widthScale = 1, extra = 0) {
   const pos = [];
   const idx = [];
   for (const ln of lines) {
     if (!filter(ln)) continue;
     const pts = ln.p;
-    const hw = (ln.w * widthScale) / 2;
+    const hw = (ln.w * widthScale + extra) / 2;
     const base = pos.length / 3;
     for (let i = 0; i < pts.length; i++) {
       const prev = pts[Math.max(0, i - 1)];
@@ -263,8 +264,35 @@ export function buildRibbons(lines, filter, widthScale = 1) {
   return g;
 }
 
+// Dashed centre lines: cut each polyline into short pieces (on metres drawn, off metres skipped).
+// Returns line records ({ w, p }) that buildRibbons can draw.
+export function dashLines(lines, filter, { on = 3, off = 5, width = 0.3 } = {}) {
+  const out = [];
+  for (const ln of lines) {
+    if (!filter(ln)) continue;
+    let drawing = true, left = on, cur = [ln.p[0]];
+    for (let i = 1; i < ln.p.length; i++) {
+      let [ax, az] = ln.p[i - 1];
+      const [bx, bz] = ln.p[i];
+      let seg = Math.hypot(bx - ax, bz - az);
+      while (seg > 1e-6) {
+        const step = Math.min(left, seg), k = step / seg;
+        const nx = ax + (bx - ax) * k, nz = az + (bz - az) * k;
+        if (drawing) cur.push([nx, nz]);
+        ax = nx; az = nz; seg -= step; left -= step;
+        if (left <= 1e-6) {
+          if (drawing && cur.length > 1) out.push({ w: width, p: cur });
+          drawing = !drawing; left = drawing ? on : off; cur = [[ax, az]];
+        }
+      }
+    }
+    if (drawing && cur.length > 1) out.push({ w: width, p: cur });
+  }
+  return out;
+}
+
 // Small round "dots" at path joints hide gaps between ribbon pieces.
-export function buildJoints(lines, filter, widthScale = 1) {
+export function buildJoints(lines, filter, widthScale = 1, extra = 0) {
   const parts = [];
   const seen = new Set();
   for (const ln of lines) {
@@ -274,7 +302,7 @@ export function buildJoints(lines, filter, widthScale = 1) {
       const key = `${Math.round(x)},${Math.round(z)}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const c = new THREE.CircleGeometry((ln.w * widthScale) / 2, 10);
+      const c = new THREE.CircleGeometry((ln.w * widthScale + extra) / 2, 10);
       c.rotateX(-Math.PI / 2);
       c.translate(x, 0, z);
       parts.push(c.toNonIndexed());

@@ -10,7 +10,7 @@ import { HorizontalTiltShiftShader } from 'three/addons/shaders/HorizontalTiltSh
 import { VerticalTiltShiftShader } from 'three/addons/shaders/VerticalTiltShiftShader.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import {
-  buildBuildings, makeBuildingMaterial, buildAreas, buildRibbons, buildJoints,
+  buildBuildings, makeBuildingMaterial, buildAreas, buildRibbons, buildJoints, dashLines,
   buildTrees, buildStreetLights, buildSigns, GROUND_COLORS,
 } from './campus.js';
 import { createUnitrans } from './unitrans.js';
@@ -126,7 +126,11 @@ setTilt();
 // ---------------------------------------------------------------- campus
 
 const buildingUniforms = { uNight: { value: 0 }, uSel: { value: -1 } };
-let data, unitrans, traffic, planner, life, buildingMesh, trees, signs, streetLights, bikeMat;
+let data, unitrans, traffic, planner, life, buildingMesh, trees, signs, streetLights, bikeMat, roadMarkings = [];
+const ROAD_COLORS = {
+  foot: '#f6f1e7', curb: '#f4f1ea', road: '#7b7f88', arterial: '#6c7079', highway: '#61656d',
+  bike: '#3f9f8f', bikeEdge: '#e9f4ef', bikeHighlight: '#0fc4af', centre: '#f2c94c', bikeLine: '#f7f4ea',
+};
 const labels = [];
 const pins = [];
 
@@ -166,19 +170,37 @@ async function init() {
   flat(buildRibbons(data.lines, water), GROUND_COLORS.water, { rough: 0.25 });
   for (const a of areas) if (a.type === 'water' || a.type === 'pool') flat(a.geometry, GROUND_COLORS[a.type], { rough: 0.2 });
 
+  // Streets and paths, bottom to top. Colours are chosen to read apart on the beige ground at campus zoom:
+  // light walkways, teal bike paths (Davis is a bike town), dark asphalt framed by a pale curb, and lane
+  // markings that appear only when the camera is close enough for them to be more than a pixel wide.
   const isRoad = (l) => l.c === 'road' && !l.hi;
-  flat(buildRibbons(data.lines, isRoad, 1.0) , '#f0ebe2');            // curb / sidewalk edge
-  flat(buildRibbons(data.lines, (l) => l.c === 'foot'), '#efe7da');
-  const footJoints = buildJoints(data.lines, (l) => l.c === 'foot');
-  if (footJoints) flat(footJoints, '#efe7da');
-  const bike = flat(buildRibbons(data.lines, (l) => l.c === 'bike'), '#d9b48f');
+  const isBike = (l) => l.c === 'bike';
+  const isFoot = (l) => l.c === 'foot';
+  const BIKE_W = 1.3;                                                   // bike paths drawn a little wider than life
+  flat(buildRibbons(data.lines, isFoot, 1, 0.6), ROAD_COLORS.foot);
+  const footJoints = buildJoints(data.lines, isFoot, 1, 0.6);
+  if (footJoints) flat(footJoints, ROAD_COLORS.foot);
+  flat(buildRibbons(data.lines, isRoad, 1, 2.6), ROAD_COLORS.curb);    // curb and sidewalk edge
+  const curbJoints = buildJoints(data.lines, isRoad, 1, 2.6);
+  if (curbJoints) flat(curbJoints, ROAD_COLORS.curb);
+  flat(buildRibbons(data.lines, isBike, BIKE_W, 1.2), ROAD_COLORS.bikeEdge);
+  const bikeEdgeJoints = buildJoints(data.lines, isBike, BIKE_W, 1.2);
+  if (bikeEdgeJoints) flat(bikeEdgeJoints, ROAD_COLORS.bikeEdge);
+  const bike = flat(buildRibbons(data.lines, isBike, BIKE_W), ROAD_COLORS.bike);
   bikeMat = bike.material;
-  const bikeJoints = buildJoints(data.lines, (l) => l.c === 'bike');
-  if (bikeJoints) flat(bikeJoints, '#d9b48f').material = bikeMat;
-  flat(buildRibbons(data.lines, isRoad, 0.8), '#9d9ea3');
-  const roadJoints = buildJoints(data.lines, isRoad, 0.8);
-  if (roadJoints) flat(roadJoints, '#9d9ea3');
-  flat(buildRibbons(data.lines, (l) => l.c === 'road' && l.hi, 0.9), '#8b8c91');
+  const bikeJoints = buildJoints(data.lines, isBike, BIKE_W);
+  if (bikeJoints) flat(bikeJoints, ROAD_COLORS.bike).material = bikeMat;
+  flat(buildRibbons(data.lines, isRoad), ROAD_COLORS.road);
+  const roadJoints = buildJoints(data.lines, isRoad);
+  if (roadJoints) flat(roadJoints, ROAD_COLORS.road);
+  flat(buildRibbons(data.lines, (l) => isRoad(l) && l.w >= 10), ROAD_COLORS.arterial);
+  flat(buildRibbons(data.lines, (l) => l.c === 'road' && l.hi, 0.9), ROAD_COLORS.highway);
+  const marks = [
+    flat(buildRibbons(dashLines(data.lines, (l) => isRoad(l) && l.w >= 7, { on: 3, off: 6, width: 0.35 }), () => true), ROAD_COLORS.centre),
+    flat(buildRibbons(dashLines(data.lines, isBike, { on: 1.5, off: 2.5, width: 0.22 }), () => true), ROAD_COLORS.bikeLine),
+  ];
+  for (const m of marks) { m.material.transparent = true; m.material.opacity = 0; m.visible = false; }
+  roadMarkings = marks;
 
   // Buildings
   const geo = buildBuildings(data.buildings);
@@ -453,7 +475,7 @@ layersBox.addEventListener('change', (e) => {
   if (key === 'people') traffic?.setVisible(on);
   if (key === 'tilt') tiltH.enabled = tiltV.enabled = on;
   if (key === 'bike') {
-    bikeMat.color.set(on ? '#14a39a' : '#d9b48f');
+    bikeMat.color.set(on ? ROAD_COLORS.bikeHighlight : ROAD_COLORS.bike);
   }
 });
 
@@ -531,6 +553,8 @@ function animate() {
   // Tilt-shift is strongest when the camera is low and close, like a miniature.
   const d = camera.position.distanceTo(controls.target);
   const amount = THREE.MathUtils.clamp(1 - (d - 300) / 2400, 0.25, 1);
+  const markAlpha = THREE.MathUtils.clamp((950 - d) / 450, 0, 1);   // lane markings only up close
+  for (const m of roadMarkings) { m.material.opacity = markAlpha; m.visible = markAlpha > 0.01; }
   tiltH.uniforms.h.value = (2.6 * amount) / window.innerWidth;
   tiltV.uniforms.v.value = (2.6 * amount) / window.innerHeight;
   if (data) updateLabels();
